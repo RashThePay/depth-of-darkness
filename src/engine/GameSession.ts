@@ -67,9 +67,8 @@ export class GameSession {
   }
 
   startGame(): string | null {
-    console.log(this)
     if (this.phase !== GamePhase.LOBBY) return 'بازی قبلاً شروع شده.';
-    if (this.players.size < 2) return 'حداقل ۲ بازیکن نیاز است.';
+    if (this.players.size < 1) return 'حداقل یک بازیکن نیاز است.';
 
     this.setPhase(GamePhase.CROSSROADS);
     this.stage = 1;

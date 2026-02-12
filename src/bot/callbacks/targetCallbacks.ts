@@ -50,17 +50,63 @@ export async function handleTargetCallback(
 async function executeCollectedAction(ctx: Context, session: GameSession): Promise<void> {
   if (!session.pendingAction || !session.combat) return;
 
-  const { collectedChoices, actionType, playerId } = session.pendingAction;
+  const { collectedChoices, actionType, playerId, abilityId } = session.pendingAction;
 
-  const action = {
-    type: actionType,
-    playerId,
-    targetId: collectedChoices['targetId'],
-    damageType: (collectedChoices['damageType'] as DamageType) || DamageType.WOUND,
-    subChoices: collectedChoices,
-  };
+  let result;
 
-  const result = session.combat.executePlayerAction(action);
+  // Handle consumable execution
+  if (actionType === ActionType.USE_CONSUMABLE) {
+    const { executeConsumable } = await import('../../engine/combat/ConsumableExecutor.js');
+    const player = session.getPlayer(playerId);
+    if (!player) return;
+
+    const consumableId = collectedChoices['consumableId'];
+    const targetId = collectedChoices['targetId'];
+    const targetPlayer = targetId ? session.getPlayer(parseInt(targetId)) : undefined;
+
+    result = executeConsumable(consumableId, player, targetPlayer);
+  }
+  // Handle ability execution
+  else if (actionType === ActionType.ABILITY && abilityId) {
+    const { executeAbility } = await import('../../engine/combat/AbilityExecutor.js');
+    const player = session.getPlayer(playerId);
+    if (!player) return;
+
+    // Find target
+    const targetId = collectedChoices['targetId'];
+    const damageType = (collectedChoices['damageType'] as DamageType) || DamageType.WOUND;
+
+    let target;
+    if (targetId) {
+      // Check if it's an enemy or ally
+      const enemy = session.combat.enemies.find((e) => e.entityId === targetId);
+      if (enemy) {
+        target = enemy;
+      } else {
+        target = session.getPlayer(parseInt(targetId));
+      }
+    }
+
+    result = executeAbility(abilityId, {
+      caster: player,
+      target,
+      allPlayers: session.getAlivePlayers(),
+      allEnemies: session.combat.getAliveEnemies(),
+      damageType,
+      subChoices: collectedChoices,
+    });
+  } else {
+    // Regular action (attack, reposition, etc.)
+    const action = {
+      type: actionType,
+      playerId,
+      targetId: collectedChoices['targetId'],
+      damageType: (collectedChoices['damageType'] as DamageType) || DamageType.WOUND,
+      subChoices: collectedChoices,
+    };
+
+    result = session.combat.executePlayerAction(action);
+  }
 
   session.clearPendingAction();
 

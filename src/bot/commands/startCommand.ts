@@ -1,6 +1,7 @@
 import { Context, Markup } from 'telegraf';
 import { GameContext, getSession, createSession } from '../middleware/sessionMiddleware.js';
 import { S } from '../../data/strings.js';
+import { CHARACTERS } from '../../data/characters.js';
 
 export function registerStartCommand(bot: any): void {
   bot.command('start', async (ctx: GameContext) => {
@@ -18,14 +19,27 @@ export function registerStartCommand(bot: any): void {
     }
 
     const session = createSession(chatId);
-    const botInfo = await ctx.telegram.getMe();
-    const message = S.GAME_CREATED.replace('{botUsername}', botInfo.username || 'bot');
+
+    // Build character selection buttons
+    const characterButtons = CHARACTERS.map((char) =>
+      Markup.button.callback(
+        `${char.nameFA} (${char.roleFA})`,
+        `join:${char.id}`,
+      ),
+    );
+
+    // Organize buttons in rows of 2
+    const buttonRows: any[] = [];
+    for (let i = 0; i < characterButtons.length; i += 3) {
+      buttonRows.push(characterButtons.slice(i, i + 3));
+    }
+
+    // Add start game button at the bottom
+    buttonRows.push([Markup.button.callback(S.START_GAME, 'cmd:start_game')]);
 
     await ctx.reply(
-      message,
-      Markup.inlineKeyboard([
-        Markup.button.callback(S.START_GAME, 'cmd:start_game'),
-      ]),
+      [S.GAME_CREATED, '', S.PICK_CHARACTER].join('\n'),
+      Markup.inlineKeyboard(buttonRows),
     );
   });
 
@@ -71,7 +85,7 @@ export function registerStartCommand(bot: any): void {
       '/status - وضعیت بازی',
       '/help - راهنما',
       '',
-      `برای بازی از @botname استفاده کنید.`,
+      'از دکمه‌های زیر پیام‌ها برای بازی استفاده کنید.',
     ].join('\n');
 
     await ctx.reply(help);

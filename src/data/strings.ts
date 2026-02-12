@@ -3,7 +3,7 @@ import { DamageType, LocationId, CharacterId } from '../types/enums.js';
 export const S = {
   // ── General ──
   GAME_NAME: 'عمق تاریکی',
-  GAME_CREATED: 'بازی ساخته شد! بازیکنان با @{botUsername} به بازی بپیوندید.',
+  GAME_CREATED: 'بازی ساخته شد!',
   GAME_STARTED: 'بازی شروع شد!',
   GAME_OVER: 'بازی تمام شد! تا مرحله‌ی {stage} پیش رفتید.',
   PICK_CHARACTER: 'شخصیت خود را انتخاب کنید:',

@@ -22,7 +22,9 @@ async function main() {
   process.once('SIGTERM', () => bot.stop('SIGTERM'));
 
   console.log('🎮 عمق تاریکی - Starting bot...');
-  await bot.launch(()=>console.log('✅ Bot is running!'));
+  bot.launch(()=>console.log('✅ Bot is running!')).catch((err) => {
+    console.error('Failed to launch bot:', err);
+  });
   
 }
 

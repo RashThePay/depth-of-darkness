@@ -1,9 +1,7 @@
 import { Telegraf } from 'telegraf';
 import { GameContext, sessionMiddleware } from './middleware/sessionMiddleware.js';
 import { registerStartCommand } from './commands/startCommand.js';
-import { registerInlineHandler } from './inline/inlineRouter.js';
 import { registerCallbackHandler } from './callbacks/callbackRouter.js';
-import { HttpProxyAgent } from 'http-proxy-agent';
 
 export function createBot(token: string): Telegraf<GameContext> {
   const bot = new Telegraf<GameContext>(token, {
@@ -21,9 +19,6 @@ export function createBot(token: string): Telegraf<GameContext> {
 
   // Commands
   registerStartCommand(bot);
-
-  // Inline queries
-  registerInlineHandler(bot);
 
   // Callback queries (inline keyboard buttons)
   registerCallbackHandler(bot);
